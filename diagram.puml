@@ -1,0 +1,131 @@
+@startuml
+' General style settings
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+' Class definitions
+abstract class Person {
+  #id: String
+  #name: String
+  #email: String
+  #createdAt: Date
+  +getName(): String
+  +getEmail(): String
+  +validate(): boolean
+}
+
+class Customer {
+  -customerId: String
+  -address: String
+  -cart: Cart
+  +addToCart(product: Product, quantity: number): void
+  +removeFromCart(productId: String): void
+  +placeOrder(): Order
+  +getOrderHistory(): Order[]
+}
+
+class Cart {
+  -items: CartItem[]
+  +addItem(product: Product, quantity: number): void
+  +removeItem(productId: String): void
+  +clear(): void
+  +getTotal(): number
+}
+
+class CartItem {
+  -product: Product
+  -quantity: number
+  -addedAt: Date
+  +getSubtotal(): number
+  +updateQuantity(quantity: number): void
+}
+
+class Order {
+  -orderId: String
+  -customerId: String
+  -items: OrderItem[]
+  -payment: Payment
+  -status: OrderStatus
+  -createdAt: Date
+  +calculateTotal(): number
+  +updateStatus(status: OrderStatus): void
+  +getDetails(): OrderDetails
+}
+
+class OrderItem {
+  -product: Product
+  -quantity: number
+  -price: number
+  +getSubtotal(): number
+}
+
+class Product {
+  -productId: String
+  -name: String
+  -description: String
+  -price: number
+  -stock: number
+  +getDetails(): ProductDetails
+  +isAvailable(): boolean
+  +updateStock(quantity: number): void
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+interface IPayment {
+  +processPayment(): Promise<boolean>
+  +refund(): Promise<boolean>
+  +getStatus(): PaymentStatus
+}
+
+class Payment {
+  -paymentId: String
+  -orderId: String
+  -amount: number
+  -method: PaymentMethod
+  -status: PaymentStatus
+  -transactionDate: Date
+  +processPayment(): Promise<boolean>
+  +refund(): Promise<boolean>
+  +verify(): boolean
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYPAL
+  CRYPTO
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+' Relationships
+Person <|-- Customer : extends
+
+Customer "1" *-- "1" Cart : owns
+Cart "1" *-- "many" CartItem : contains
+CartItem "many" --> "1" Product : references
+
+Customer "1" --> "many" Order : places
+Order "1" *-- "many" OrderItem : contains
+OrderItem "many" --> "1" Product : references
+
+Order "1" *-- "1" Payment : has
+Payment ..|> IPayment : implements
+
+Order --> OrderStatus : uses
+Payment --> PaymentMethod : uses
+Payment --> PaymentStatus : uses
+
+@enduml
